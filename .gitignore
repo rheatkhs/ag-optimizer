@@ -1,0 +1,13 @@
+# Dependency directories
+node_modules/
+
+# Bun cache and locks
+.bun/
+bun.lockb
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
