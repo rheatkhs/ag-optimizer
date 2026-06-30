@@ -8,7 +8,7 @@ import { OsService } from "../services/os.service";
  * perform priority optimization, and handle memory protection.
  */
 export class MonitorController {
-  private intervalId: Timer | null = null;
+  private intervalId: any = null;
   private incidents: OptimizationIncident[] = [];
   private onUpdate: (stats: SystemStats, processes: ProcessMetrics[], incidents: OptimizationIncident[]) => void;
 

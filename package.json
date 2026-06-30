@@ -9,5 +9,8 @@
   "devDependencies": {
     "bun-types": "latest",
     "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@opentui/core": "^0.4.2"
   }
 }

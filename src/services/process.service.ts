@@ -1,4 +1,4 @@
-import os from "node:os";
+import * as os from "node:os";
 import { OsService } from "./os.service";
 import type { ProcessMetrics } from "../types/process.types";
 import { APP_CONFIG } from "../../config/app.config";

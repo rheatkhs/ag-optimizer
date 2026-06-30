@@ -1,5 +1,5 @@
 import { spawn } from "bun";
-import os from "node:os";
+import * as os from "node:os";
 
 /**
  * Service to abstract platform-specific OS interactions (Windows vs Unix).

@@ -1,13 +1,12 @@
 import { MonitorController } from "./controllers/monitor.controller";
-import { renderDashboard } from "./ui/dashboard";
-import { APP_CONFIG } from "../config/app.config";
-import os from "node:os";
+import { initDashboard, renderDashboard, destroyDashboard } from "./ui/dashboard";
+import * as os from "node:os";
 
 /**
  * Application Bootstrap Entry Point.
  * Handles OS verification, lifecycle signals, and global error logging.
  */
-function bootstrap() {
+async function bootstrap() {
   const platform = os.platform();
   const supported = ["win32", "darwin", "linux"];
 
@@ -16,7 +15,10 @@ function bootstrap() {
     process.exit(1);
   }
 
-  // Initialize the daemon loop controller, directing status frames to our dashboard renderer
+  // Initialize the OpenTUI CliRenderer
+  await initDashboard();
+
+  // Initialize the daemon loop controller, directing status updates to our OpenTUI dashboard
   const controller = new MonitorController((stats, processes, incidents) => {
     renderDashboard(stats, processes, incidents);
   });
@@ -24,9 +26,7 @@ function bootstrap() {
   // Graceful termination handler
   const terminate = () => {
     controller.stop();
-    // Clear terminal screen and reset cursor position before exit
-    process.stdout.write("\x1b[2J\x1b[H");
-    console.log(`${APP_CONFIG.ANSI_THEME.SUCCESS}Antigravity Optimizer Daemon terminated gracefully. Good-bye!${APP_CONFIG.ANSI_THEME.RESET}`);
+    destroyDashboard();
     process.exit(0);
   };
 
@@ -35,15 +35,18 @@ function bootstrap() {
 
   // Global error boundary safety fallback
   process.on("uncaughtException", (err) => {
+    destroyDashboard();
     console.error(`[UNCAUGHT EXCEPTION] ${err?.message || err}`);
+    process.exit(1);
   });
   
   process.on("unhandledRejection", (reason) => {
+    destroyDashboard();
     console.error(`[UNHANDLED REJECTION] ${reason}`);
+    process.exit(1);
   });
 
   // Start the background monitoring loop
-  // ponytail: CLI window size is assumed to be >= 90 columns wide for tabular layout.
   controller.start();
 }
 
